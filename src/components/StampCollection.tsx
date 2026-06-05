@@ -7,7 +7,7 @@ interface StampCollectionProps {
 }
 
 export default function StampCollection({ showButton = true }: StampCollectionProps) {
-  const { collected, hiddenCollected, lastCollected, reset, stamps, hiddenStamps } = useStamps();
+  const { collected, hiddenCollected, lastCollected, reset, stamps, hiddenStamps, collect } = useStamps();
   const [open, setOpen] = useState(false);
 
   const totalCollected = collected.length;
