@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>减重[slides]
+        <!DOCTYPE html>
+        <html lang="zh-CN">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>诺特健康 AI 运营转型方案</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+            <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+            <style>
+                /* 核心配置：基于 Theme_1 的学术与专业色调（深蓝与米黄） */
+                :root {
+                    --primary-blue: #003366;
+                    --bg-cream: #FDF5E6;
+                    --accent-gold: #C5A059;
+                    --text-dark: #2D2D2D;
+                    --text-light: #F3F0DF;
+                    --header-font: 'Merriweather', serif;
+                    --body-font: 'Noto Sans SC', sans-serif;
+                }
+        
+                * {
+                    box-sizing: border-box;
+                    margin: 0;
+                    padding: 0;
+                }
+        
+                body {
+                    background-color: #e2e8f0;
+                    display: grid;
+                    gap: 40px;
+                    padding: 40px 0;
+                    place-items: center;
+                }
+        
+                /* 幻灯片容器：固定尺寸 1280x720 */
+                .slide-container {
+                    width: 1280px;
+                    height: 720px;
+                    background-color: var(--bg-cream);
+                    color: var(--text-dark);
+                    font-family: var(--body-font);
+                    overflow: hidden;
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    padding: 60px 80px;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+                    border-radius: 4px;
+                }
+        
+                /* 装饰背景设计：流动线条 */
+                .slide-container::after {
+                    content: "";
+                    position: absolute;
+                    bottom: 0;
+                    right: 0;
+                    width: 300px;
+                    height: 300px;
+                    background: linear-gradient(135deg, transparent 70%, var(--accent-gold) 100%);
+                    opacity: 0.1;
+                    z-index: 0;
+                }
+        
+                h1, h2, h3 {
+                    font-family: var(--header-font);
+                    color: var(--primary-blue);
+                }
+        
+                .slide-title {
+                    font-size: 48px;
+                    margin-bottom: 40px;
+                    border-bottom: 2px solid var(--accent-gold);
+                    padding-bottom: 10px;
+                    width: fit-content;
+                }
+        
+                .content-area {
+                    flex-grow: 1;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    position: relative;
+                    z-index: 1;
+                }
+        
+                /* 布局：标题页 */
+                .title-layout {
+                    height: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                    text-align: center;
+                    background-color: var(--primary-blue);
+                    color: var(--text-light);
+                    margin: -60px -80px;
+                }
+        
+                .title-layout h1 {
+                    color: var(--text-light);
+                    font-size: 80px;
+                    margin-bottom: 20px;
+                }
+        
+                .title-layout p {
+                    font-size: 24px;
+                    letter-spacing: 2px;
+                    color: var(--accent-gold);
+                }
+        
+                /* 布局：章节页 */
+                .section-title-layout {
+                    text-align: center;
+                    justify-content: center;
+                    height: 100%;
+                }
+        
+                .section-title-layout h2 {
+                    font-size: 64px;
+                }
+        
+                .section-title-layout hr {
+                    width: 100px;
+                    height: 4px;
+                    background-color: var(--accent-gold);
+                    border: none;
+                    margin: 30px auto;
+                }
+        
+                /* 布局：两栏 */
+                .two-column {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 60px;
+                    align-items: center;
+                }
+        
+                .image-wrapper {
+                    border: 8px solid white;
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                    height: 400px;
+                }
+        
+                .image-wrapper img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+        
+                /* 布局：图标方块 */
+                .tiled-content {
+                    display: flex;
+                    gap: 30px;
+                }
+        
+                .tile {
+                    flex: 1;
+                    background: white;
+                    padding: 40px 30px;
+                    border-top: 4px solid var(--accent-gold);
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+                }
+        
+                .tile .icon {
+                    font-size: 48px;
+                    color: var(--primary-blue);
+                    margin-bottom: 20px;
+                }
+        
+                /* 列表样式 */
+                ul {
+                    list-style: none;
+                }
+        
+                li {
+                    margin-bottom: 15px;
+                    font-size: 20px;
+                    position: relative;
+                    padding-left: 30px;
+                }
+        
+                li::before {
+                    content: "•";
+                    color: var(--accent-gold);
+                    font-size: 30px;
+                    position: absolute;
+                    left: 0;
+                    top: -5px;
+                }
+        
+                /* 表格样式 */
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 18px;
+                }
+        
+                th {
+                    background-color: var(--primary-blue);
+                    color: white;
+                    padding: 20px;
+                    text-align: left;
+                }
+        
+                td {
+                    padding: 20px;
+                    border-bottom: 1px solid #ddd;
+                }
+        
+                /* 图表样式 */
+                .chart-container {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 20px;
+                }
+        
+                .bar {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                }
+        
+                .bar-label {
+                    width: 200px;
+                    text-align: right;
+                    font-weight: bold;
+                }
+        
+                .bar-track {
+                    flex-grow: 1;
+                    background: #eee;
+                    height: 35px;
+                    border-radius: 4px;
+                }
+        
+                .bar-fill {
+                    height: 100%;
+                    background: linear-gradient(90deg, var(--primary-blue), var(--accent-gold));
+                    display: flex;
+                    align-items: center;
+                    padding-left: 15px;
+                    color: white;
+                    font-weight: bold;
+                    border-radius: 4px;
+                }
+        
+                /* 特殊布局：Bleed_Image_Right */
+                .bleed-image-layout {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    padding: 0;
+                    align-items: start;
+                }
+        
+                .bleed-text-side {
+                    padding: 80px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    height: 100%;
+                }
+        
+                .bleed-image-side {
+                    width: 100%;
+                    height: 720px;
+                    object-fit: cover;
+                }
+        
+                /* 突出数字 */
+                .number-box {
+                    text-align: center;
+                }
+        
+                .number-box .number {
+                    font-size: 140px;
+                    font-weight: bold;
+                    color: var(--accent-gold);
+                    line-height: 1;
+                }
+        
+                .number-box .label {
+                    font-size: 28px;
+                    font-weight: bold;
+                }
+            </style>
+        </head>
+        <body>
+        
+        <div class="slide-container" id="slide1">
+            <div class="title-layout">
+                <p>2026 数字化运营战略</p>
+                <h1>诺特健康 AI 运营转型</h1>
+                <p>从内容生产者到创意决策者的跨越</p>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide2">
+            <div class="section-title-layout">
+                <h2>转型背景与机遇</h2>
+                <hr>
+                <p style="font-size: 24px;">在 AI 智能体时代，重新定义减重私域运营的效率边界</p>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide3">
+            <h2 class="slide-title">传统模式 vs. AI 协作模式</h2>
+            <div class="content-area">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>传统人工模式 (2.0 时代)</th>
+                            <th>AI 自动化工作流 (3.0 时代)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>选题策划</td>
+                            <td>人工刷热点，耗时 2 小时/天</td>
+                            <td><b>Jina + Gemini</b> 实时分析热点，秒级生成选题</td>
+                        </tr>
+                        <tr>
+                            <td>文案产出</td>
+                            <td>反复修改违规词，容易踩雷</td>
+                            <td><b>DeepSeek-R1</b> 深度审计，100% 符合广告法</td>
+                        </tr>
+                        <tr>
+                            <td>视觉物料</td>
+                            <td>PS 拼图排版，视觉质量不均</td>
+                            <td><b>Flux/MJ + Python</b> 自动渲染 3:4 品牌海报</td>
+                        </tr>
+                        <tr>
+                            <td>视频生产</td>
+                            <td>需要专业剪辑，交付周期长</td>
+                            <td><b>可灵/Luma API</b> 自动生成高清动作短片</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide4">
+            <h2 class="slide-title">三大核心工作流矩阵</h2>
+            <div class="content-area">
+                <div class="tiled-content">
+                    <div class="tile">
+                        <div class="icon"><i class="fa-solid fa-radar"></i></div>
+                        <h3>工作流一：选题舱</h3>
+                        <p>自动捕捉全网减重热点，结合诺特医学循证库，将网络流量转化为专业深度选题。</p>
+                    </div>
+                    <div class="tile">
+                        <div class="icon"><i class="fa-solid fa-pen-nib"></i></div>
+                        <h3>工作流二：文案线</h3>
+                        <p>基于“双参矩阵”控制字数与风格，输出符合私域“跟我学跟我做”场景的专业内容。</p>
+                    </div>
+                    <div class="tile">
+                        <div class="icon"><i class="fa-solid fa-clapperboard"></i></div>
+                        <h3>工作流三：排版工坊</h3>
+                        <p>自动化生产 3:4 视觉物料及 AI 动作微视频，实现品牌规范与艺术质感的完美统一。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide5">
+            <h2 class="slide-title">工作流一：热点猎人与选题孵化</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div>
+                        <ul>
+                            <li><b>Jina Reader API：</b> 每日早晨 8:00 自动抓取小红书与抖音减重趋势词。</li>
+                            <li><b>医学循证比对：</b> 接入诺特内部 10 万字医学干预库，确保选题具备医疗级严谨性。</li>
+                            <li><b>Claude 3.5 智能分层：</b> 自动按“知识科普”与“实操指导”进行选题切片。</li>
+                        </ul>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="http://googleusercontent.com/image_collection/image_retrieval/3492787019047618371" alt="趋势仪表盘">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide6">
+            <h2 class="slide-title">工作流二：精细化文案生成矩阵</h2>
+            <div class="content-area">
+                <div class="two-column tiled-content">
+                    <div class="tile">
+                        <i class="fa-solid fa-microchip icon"></i>
+                        <h3>参数化控制中心</h3>
+                        <p>通过 Python 映射节点，将“平台要求”与“运营风格”转化为大模型指令，严格控制字数（50-500字自适应）。</p>
+                    </div>
+                    <div class="tile">
+                        <i class="fa-solid fa-shield-halved icon"></i>
+                        <h3>DeepSeek 合规审计</h3>
+                        <p>启动推理模型对每一行文案进行“显微镜式”扫描，剔除“根治、绝不反弹”等医疗违禁词汇。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide-container bleed-image-layout" id="slide7">
+            <div class="bleed-text-side">
+                <h2 class="slide-title" style="border:none;">视觉物料自动化</h2>
+                <h3>3:4 黄金比例海报 & AI 视频</h3>
+                <p style="margin-top:20px; font-size: 20px;">
+                    结合 Flux 生图引擎与 PIL 图像库，实现 100% 准确的文字渲染。同步调用<b>可灵 API</b> 生成动作示范短片，赋予私域内容动态生命力。
+                </p>
+                <ul style="margin-top: 30px;">
+                    <li>构图 30 选 1 智能路由</li>
+                    <li>视觉风格库 (手账/清新/商务)</li>
+                    <li>诺特 VI 品牌元素强制嵌入</li>
+                </ul>
+            </div>
+            <div class="image-container">
+                <img class="bleed-image-side" src="http://googleusercontent.com/image_collection/image_retrieval/11069235959708035840" alt="3:4 视觉效果展示">
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide8">
+            <h2 class="slide-title">多维风格 A/B 测试逻辑</h2>
+            <div class="content-area">
+                <div class="tiled-content">
+                    <div class="tile" style="background:#f4f4f4;">
+                        <h3 style="font-size: 24px;">医学严谨风</h3>
+                        <p>专家视角，生化机制解析，冷色调专业排版。</p>
+                    </div>
+                    <div class="tile" style="background:#f4f4f4;">
+                        <h3 style="font-size: 24px;">通俗易懂风</h3>
+                        <p>闺蜜视角，大白话痛点拆解，暖色调生活配图。</p>
+                    </div>
+                    <div class="tile" style="background:#f4f4f4;">
+                        <h3 style="font-size: 24px;">有趣类比风</h3>
+                        <p>脱口秀视角，奇葩比喻拆解，高饱和撞色排版。</p>
+                    </div>
+                </div>
+                <p style="margin-top: 30px; text-align: center; font-style: italic;">系统自动追踪各风格在私域的转化率，动态优化 Prompt 权重。</p>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide9">
+            <h2 class="slide-title">运营交付效率对比 (分钟/篇)</h2>
+            <div class="content-area">
+                <div class="chart-container">
+                    <div class="bar">
+                        <div class="bar-label">传统人工模式</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 90%;">120 分钟</div></div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">AI 初稿撰写</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 15%;">20 分钟</div></div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">AI 全流程自动化</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 4%;">5 分钟 (仅需审核)</div></div>
+                    </div>
+                </div>
+                <p style="margin-top: 40px; color: var(--primary-blue); font-weight: bold;">单篇物料生产时效提升 24 倍，运营人员精力释放 90%。</p>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide10">
+            <h2 class="slide-title">未来内容生产链路</h2>
+            <div class="content-area" style="flex-direction: row; align-items: center; justify-content: space-around;">
+                <div style="text-align: center;">
+                    <div class="icon" style="font-size: 50px; color: var(--accent-gold);"><i class="fa-solid fa-database"></i></div>
+                    <h4>数据感知</h4>
+                    <p style="font-size: 14px;">热点与知识融合</p>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div style="text-align: center;">
+                    <div class="icon" style="font-size: 50px; color: var(--accent-gold);"><i class="fa-solid fa-robot"></i></div>
+                    <h4>智能生产</h4>
+                    <p style="font-size: 14px;">文案/图文/视频</p>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div style="text-align: center;">
+                    <div class="icon" style="font-size: 50px; color: var(--accent-gold);"><i class="fa-solid fa-user-check"></i></div>
+                    <h4>人类决策</h4>
+                    <p style="font-size: 14px;">最终审核与分发</p>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div style="text-align: center;">
+                    <div class="icon" style="font-size: 50px; color: var(--accent-gold);"><i class="fa-solid fa-chart-line"></i></div>
+                    <h4>反馈闭环</h4>
+                    <p style="font-size: 14px;">数据反哺算法</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide11">
+            <h2 class="slide-title">预期转型成果</h2>
+            <div class="content-area">
+                <div class="two-column" style="text-align: center;">
+                    <div class="number-box">
+                        <div class="number">10x</div>
+                        <div class="label">私域内容交付量</div>
+                    </div>
+                    <div class="number-box">
+                        <div class="number">100%</div>
+                        <div class="label">文案合规通过率</div>
+                    </div>
+                </div>
+                <div style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px;">
+                    <h3>解放双手，专注于核心价值</h3>
+                    <p>运营人员从“图文机器”进化为“创意总监”，将 70% 的时间投入到<b>用户需求深度分析</b>与<b>选题策略优化</b>中。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide-container" id="slide12">
+            <div class="content-area" style="text-align: center;">
+                <h2 style="font-size: 80px; margin-bottom: 20px;">Q&A</h2>
+                <p style="font-size: 28px; color: var(--accent-gold);">感谢您的关注，期待与您共同开启 AI 运营新纪元</p>
+                <div style="margin-top: 100px;">
+                    <hr style="width: 200px; margin: 20px auto; border: 1px solid var(--accent-gold);">
+                    <p>诺特健康·数字化运营委员会 | 2026</p>
+                </div>
+            </div>
+        </div>
+        
+        </body>
+        </html>
+        
+        
+        ttps://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 自定义对比图滑块样式 */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .slider-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .slider-img-before {
+            z-index: 1;
+        }
+        .slider-img-after {
+            z-index: 2;
+            clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+        }
+        .slider-range {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            opacity: 0;
+            cursor: ew-resize;
+        }
+        .slider-line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 4px;
+            height: 100%;
+            background: white;
+            z-index: 2;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        .slider-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3b82f6;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* 语音波纹呼吸动效 */
+        .ripple {
+            animation: ripple-animation 1.5s infinite;
+        }
+        @keyframes ripple-animation {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+            70% { box-shadow: 0 0 0 20px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        /* 卡片淡入动效 */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 font-sans min-h-screen p-6 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl font-bold text-slate-800"><i class="fa-solid fa-leaf text-green-500 mr-2"></i>智能减重案例工坊</h1>
+            <p class="text-slate-500 mt-2">上传视觉素材，语音录入病理特征，AI 自动生成专业商业画像</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center">
+                <h2 class="text-lg font-semibold mb-4 w-full text-left text-slate-700">1. 体态变化分析 (Before & After)</h2>
+                
+                <div class="slider-container" id="imageSlider">
+                    <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=800&auto=format&fit=crop" class="slider-img slider-img-before" alt="Before">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800&auto=format&fit=crop" class="slider-img slider-img-after" id="imgAfter" alt="After">
+                    <div class="slider-line" id="sliderLine">
+                        <div class="slider-button"><i class="fa-solid fa-arrows-left-right"></i></div>
+                    </div>
+                    <input type="range" min="0" max="100" value="50" class="slider-range" id="sliderRange">
+                </div>
+                <p class="text-xs text-slate-400 mt-3"><i class="fa-solid fa-info-circle"></i> 左右拖动滑块查看体态对比，AI 将自动提取结构性变化。</p>
+            </div>
+
+            <div class="flex flex-col gap-6">
+                
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
+                    <h2 class="text-lg font-semibold mb-2 text-left text-slate-700">2. 录入客户特征</h2>
+                    <p class="text-sm text-slate-500 mb-6 text-left">点击下方麦克风，直接向小诺助理口述客户的初始数据、减重难点及干预方案。</p>
+                    
+                    <button id="voiceBtn" class="bg-blue-500 text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-lg transition-all hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-300 mx-auto">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <p id="voiceStatus" class="mt-4 text-blue-500 font-medium h-6">准备就绪...</p>
+                </div>
+
+                <div id="loadingArea" class="hidden bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center flex-col items-center justify-center h-full">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-500 mb-4"></i>
+                    <p class="text-slate-600 font-medium">多模态大脑运转中...</p>
+                    <p class="text-xs text-slate-400 mt-2">正在进行视觉体态分析与语义结构化提取</p>
+                </div>
+
+                <div id="resultCard" class="hidden bg-gradient-to-br from-slate-800 to-slate-900 p-8 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl"><i class="fa-solid fa-quote-right"></i></div>
+                    
+                    <h3 class="text-2xl font-bold mb-4 leading-tight text-amber-300">不仅轻了15斤，她更打破了多囊魔咒与圆肩魔咒，赢回了轻盈体态与自信！</h3>
+                    
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">✨ 打破顽固型肥胖</span>
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">🦢 天鹅颈重塑</span>
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">🔥 高执行力</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                            <p class="text-slate-400 text-xs mb-1">初始/当前体重</p>
+                            <p class="font-bold text-xl">70kg <i class="fa-solid fa-arrow-right text-green-400 mx-1"></i> 55kg</p>
+                        </div>
+                        <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                            <p class="text-slate-400 text-xs mb-1">体脂率下降</p>
+                            <p class="font-bold text-xl">32% <i class="fa-solid fa-arrow-right text-green-400 mx-1"></i> 24%</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/5 p-4 rounded-xl">
+                        <div class="w-full max-w-[200px] mx-auto">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <h4 class="font-semibold text-sm text-blue-300 mb-2"><i class="fa-solid fa-eye mr-2"></i>AI 视觉体态提取</h4>
+                            <ul class="text-sm space-y-2 text-slate-300">
+                                <li><i class="fa-solid fa-check text-green-400 mr-2"></i>探颈问题得到明显矫正</li>
+                                <li><i class="fa-solid fa-check text-green-400 mr-2"></i>圆肩幅度减小，双肩展开</li>
+                                <li><i class="fa-solid fa-check text-green-400 mr-2"></i>腰臀比视觉显著优化</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 对比滑块逻辑 ---
+        const slider = document.getElementById('sliderRange');
+        const imgAfter = document.getElementById('imgAfter');
+        const sliderLine = document.getElementById('sliderLine');
+
+        slider.addEventListener('input', (e) => {
+            const value = e.target.value;
+            // 改变 clip-path 的多边形裁剪区域
+            imgAfter.style.clipPath = `polygon(${value}% 0, 100% 0, 100% 100%, ${value}% 100%)`;
+            // 移动分割线
+            sliderLine.style.left = `${value}%`;
+        });
+
+        // --- 2. 交互与动效逻辑 ---
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const loadingArea = document.getElementById('loadingArea');
+        const resultCard = document.getElementById('resultCard');
+        let isRecording = false;
+
+        voiceBtn.addEventListener('click', () => {
+            if (!isRecording) {
+                // 模拟开始录音
+                isRecording = true;
+                voiceBtn.classList.add('ripple', 'bg-red-500');
+                voiceBtn.classList.remove('bg-blue-500');
+                voiceBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+                voiceStatus.innerText = "小诺助理正在聆听中... (再说点什么)";
+                voiceStatus.classList.add('text-red-500');
+                voiceStatus.classList.remove('text-blue-500');
+                
+                // 隐藏之前的结果
+                resultCard.classList.add('hidden');
+                resultCard.classList.remove('fade-in-up');
+            } else {
+                // 模拟结束录音，触发 AI 思考
+                isRecording = false;
+                voiceBtn.classList.remove('ripple', 'bg-red-500');
+                voiceBtn.classList.add('bg-blue-500');
+                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+                voiceStatus.innerText = "录入完成！";
+                voiceStatus.classList.remove('text-red-500');
+                voiceStatus.classList.add('text-blue-500');
+
+                // 显示加载动画
+                loadingArea.classList.remove('hidden');
+                
+                // 模拟网络请求和 AI 处理时间 (2.5秒)
+                setTimeout(() => {
+                    loadingArea.classList.add('hidden');
+                    resultCard.classList.remove('hidden');
+                    resultCard.classList.add('fade-in-up');
+                    renderChart(); // 渲染图表
+                }, 2500);
+            }
+        });
+
+        // --- 3. 雷达图渲染逻辑 (使用 Chart.js) ---
+        let myChart = null;
+        function renderChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            // 如果图表已存在则销毁重建，避免重叠
+            if(myChart) { myChart.destroy(); }
+
+            myChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['执行力', '饮食控制', '情绪稳定', '代谢改善', '沟通配合', '体态改善'],
+                    datasets: [{
+                        label: '能力维度',
+                        data: [90, 85, 75, 88, 95, 92],
+                        backgroundColor: 'rgba(59, 130, 246, 0.4)',
+                        borderColor: 'rgba(96, 165, 250, 1)',
+                        pointBackgroundColor: 'rgba(255, 255, 255, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(96, 165, 250, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.2)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.2)' },
+                            pointLabels: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                font: { size: 10, family: "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif" }
+                            },
+                            ticks: { display: false, min: 0, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

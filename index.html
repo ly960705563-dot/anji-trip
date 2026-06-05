@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23faf8f5'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='60' font-family='serif' fill='%231f1f1f'%3E安%3C/text%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#5a8a5a" />
+    <meta name="description" content="安吉两日深度游攻略，采用中国水墨画风格，沉浸式旅游规划体验" />
+    <meta name="keywords" content="安吉,安吉旅游,安吉攻略,竹海,漂流,将军关,318,小杭坑,深蓝计划,中国竹乡" />
+    <meta name="author" content="Anji Travel Guide" />
+
+    <!-- Open Graph 分享卡片 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="安吉两日游攻略 · 水墨竹海之旅" />
+    <meta property="og:description" content="108 万亩竹海间，遇见最美安吉。两日深度游攻略，水墨丹青风格的沉浸式旅游体验。" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="安吉攻略" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="安吉两日游攻略 · 水墨竹海之旅" />
+    <meta name="twitter:description" content="108 万亩竹海间，遇见最美安吉" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="安吉攻略" />
+
+    <title>安吉两日游攻略 - 水墨竹海之旅</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // 注册 Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
