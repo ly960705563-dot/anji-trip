@@ -30,10 +30,11 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- 2. 印章
+-- 2. 印章（打卡照片）
 create table if not exists public.stamps (
   id text not null,
   user_id uuid not null references auth.users(id) on delete cascade,
+  image_url text,
   collected_at timestamptz not null default now(),
   primary key (id, user_id)
 );

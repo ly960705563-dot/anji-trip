@@ -1,25 +1,64 @@
-import { useState } from 'react';
-import { Award, Sparkles, X, RotateCcw } from 'lucide-react';
-import { useStamps } from '../hooks/useStamps';
+import { useState, useRef } from 'react';
+import { Award, Sparkles, X, RotateCcw, Camera, Trash2, Upload } from 'lucide-react';
+import { useStamps, StampData } from '../hooks/useStamps';
 
 interface StampCollectionProps {
   showButton?: boolean;
 }
 
 export default function StampCollection({ showButton = true }: StampCollectionProps) {
-  const { collected, hiddenCollected, lastCollected, reset, stamps, hiddenStamps, collect } = useStamps();
+  const { collected, hiddenCollected, lastCollected, reset, stamps, hiddenStamps, stampData, uploadStampPhoto, deleteStampPhoto } = useStamps();
   const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeStampId, setActiveStampId] = useState<string | null>(null);
 
   const totalCollected = collected.length;
   const totalHidden = hiddenCollected.length;
-  const total = stamps.length + hiddenStamps.length;
   const percentage = Math.round((totalCollected / stamps.length) * 100);
 
   const lastStamp = stamps.find(s => s.id === lastCollected) 
     || hiddenStamps.find(s => s.id === lastCollected);
 
+  // 处理文件选择
+  const handleFileSelect = async (id: string, file: File) => {
+    setUploading(id);
+    const result = await uploadStampPhoto(id, file);
+    setUploading(null);
+    if (!result.success) {
+      alert(result.error || '上传失败');
+    }
+  };
+
+  // 触发文件选择
+  const triggerUpload = (id: string) => {
+    setActiveStampId(id);
+    fileInputRef.current?.click();
+  };
+
+  // 获取印章的照片 URL
+  const getStampImageUrl = (id: string): string | undefined => {
+    return stampData.find((s: StampData) => s.id === id)?.image_url;
+  };
+
   return (
     <>
+      {/* 隐藏的文件输入 */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file && activeStampId) {
+            handleFileSelect(activeStampId, file);
+          }
+          e.target.value = '';
+        }}
+      />
+
       {/* 浮动按钮 */}
       {showButton && (
         <button
@@ -59,7 +98,7 @@ export default function StampCollection({ showButton = true }: StampCollectionPr
                   <h3 className="font-serif text-xl text-ink">安吉印谱</h3>
                 </div>
                 <p className="text-xs text-ink-light/60">
-                  已收集 {totalCollected}/{stamps.length} 枚，{totalHidden > 0 && `含隐藏 ${totalHidden} 枚 · `}
+                  已打卡 {totalCollected}/{stamps.length} 枚，{totalHidden > 0 && `含隐藏 ${totalHidden} 枚 · `}
                   完成度 {percentage}%
                 </p>
               </div>
@@ -94,14 +133,17 @@ export default function StampCollection({ showButton = true }: StampCollectionPr
 
               {/* 基础印章 */}
               <div className="mb-6">
-                <h4 className="text-xs font-serif text-ink-light/50 mb-3 tracking-wider">十二景</h4>
+                <h4 className="text-xs font-serif text-ink-light/50 mb-3 tracking-wider">十二景 · 上传照片打卡</h4>
                 <div className="grid grid-cols-4 md:grid-cols-4 gap-3">
                   {stamps.map(stamp => {
                     const isCollected = collected.includes(stamp.id);
+                    const imageUrl = getStampImageUrl(stamp.id);
+                    const isUploading = uploading === stamp.id;
+                    
                     return (
                       <div key={stamp.id} className="text-center">
                         <div 
-                          className={`aspect-square rounded-2xl border-2 flex items-center justify-center mb-2 transition-all ${
+                          className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center mb-2 transition-all relative overflow-hidden ${
                             isCollected 
                               ? 'bg-paper border-moss/30 shadow-card' 
                               : 'bg-ink/5 border-ink/10'
@@ -110,11 +152,56 @@ export default function StampCollection({ showButton = true }: StampCollectionPr
                             boxShadow: `0 4px 12px ${stamp.color}20` 
                           } : {}}
                         >
-                          <StampSVG 
-                            type={stamp.id} 
-                            color={isCollected ? stamp.color : '#cccccc'} 
-                            size={40} 
-                          />
+                          {/* 已打卡：显示照片 */}
+                          {isCollected && imageUrl ? (
+                            <>
+                              <img 
+                                src={imageUrl} 
+                                alt={stamp.name}
+                                className="absolute inset-0 w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
+                                onClick={() => setPreviewImage(imageUrl)}
+                              />
+                              {/* 删除按钮 */}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (confirm('确认删除这张打卡照片？')) {
+                                    deleteStampPhoto(stamp.id);
+                                  }
+                                }}
+                                className="absolute top-1 right-1 w-6 h-6 rounded-full bg-ink/60 text-paper flex items-center justify-center hover:bg-ink/80 transition-colors"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </>
+                          ) : (
+                            /* 未打卡：显示上传按钮 */
+                            <>
+                              <StampSVG 
+                                type={stamp.id} 
+                                color={isCollected ? stamp.color : '#cccccc'} 
+                                size={32} 
+                              />
+                              <button
+                                onClick={() => triggerUpload(stamp.id)}
+                                disabled={isUploading}
+                                className={`mt-2 px-2 py-1 rounded-lg text-[10px] font-serif flex items-center gap-1 transition-colors ${
+                                  isUploading 
+                                    ? 'bg-ink/10 text-ink-light/30' 
+                                    : 'bg-moss/20 text-moss hover:bg-moss/30'
+                                }`}
+                              >
+                                {isUploading ? (
+                                  '上传中...'
+                                ) : (
+                                  <>
+                                    <Camera size={10} />
+                                    打卡
+                                  </>
+                                )}
+                              </button>
+                            </>
+                          )}
                         </div>
                         <p className={`text-xs font-serif ${isCollected ? 'text-ink' : 'text-ink-light/30'}`}>
                           {stamp.name}
@@ -128,8 +215,7 @@ export default function StampCollection({ showButton = true }: StampCollectionPr
               {/* 隐藏款 */}
               {hiddenCollected.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-serif text-ink-light/50 mb-3 tracking-wider flex items-center gap-1">
-                    <Sparkles size={11} className="text-autumn" />
+                  <h4 className="text-xs font-serif text-ink-light/50 mb-3 tracking-wider">
                     隐藏款
                   </h4>
                   <div className="grid grid-cols-4 gap-3">
@@ -191,104 +277,152 @@ export default function StampCollection({ showButton = true }: StampCollectionPr
           </div>
         </div>
       )}
+
+      {/* 图片预览 */}
+      {previewImage && (
+        <div 
+          className="fixed inset-0 z-[60] bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+        >
+          <img 
+            src={previewImage} 
+            alt="预览"
+            className="max-w-full max-h-full rounded-lg shadow-2xl"
+          />
+          <button
+            onClick={() => setPreviewImage(null)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-paper/80 text-ink flex items-center justify-center hover:bg-paper transition-colors"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
     </>
   );
 }
 
-// 简化的 SVG 印章图形
-function StampSVG({ type, color, size }: { type: string; color: string; size: number }) {
+// 印章 SVG 组件
+function StampSVG({ type, color, size = 40 }: { type: string; color: string; size?: number }) {
   const s = size;
-  const stroke = color;
   
-  if (type === 'jiangjun' || type === 'xiaohang') {
-    // 山水印章
+  if (type === 'jiangjun') {
+    // 漂流
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <path d="M8 28 L14 18 L20 24 L26 14 L32 28 Z" fill={stroke} opacity="0.3" />
-        <circle cx="28" cy="12" r="2" fill={stroke} />
+        <path d="M8 28C8 28 12 24 20 24C28 24 32 28 32 28" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M12 32C12 32 16 28 20 28C24 28 28 32 28 32" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <circle cx="20" cy="16" r="6" stroke={color} strokeWidth="2"/>
+        <path d="M20 10V6" stroke={color} strokeWidth="2" strokeLinecap="round"/>
       </svg>
     );
   }
-  if (type === 'baofu' || type === 'farm') {
-    // 食字印章
+  if (type === 'baofu') {
+    // 餐食
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <rect x="4" y="4" width="32" height="32" stroke={stroke} strokeWidth="1" />
-        <text x="20" y="27" textAnchor="middle" fontSize="18" fill={stroke} fontFamily="serif">食</text>
+        <ellipse cx="20" cy="28" rx="12" ry="4" stroke={color} strokeWidth="2"/>
+        <path d="M8 28V20C8 16 12 12 20 12C28 12 32 16 32 20V28" stroke={color} strokeWidth="2"/>
+        <path d="M16 18H24" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M14 22H26" stroke={color} strokeWidth="2" strokeLinecap="round"/>
       </svg>
     );
   }
   if (type === 'minsu') {
-    // 屋檐印章
+    // 民宿
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <path d="M10 22 L20 12 L30 22 L30 30 L10 30 Z" fill={stroke} opacity="0.3" />
-        <rect x="17" y="24" width="6" height="6" fill={stroke} />
+        <path d="M6 20L20 8L34 20" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M10 20V32H30V20" stroke={color} strokeWidth="2" strokeLinejoin="round"/>
+        <rect x="16" y="24" width="8" height="8" stroke={color} strokeWidth="2"/>
+        <path d="M18 28H22" stroke={color} strokeWidth="2" strokeLinecap="round"/>
       </svg>
     );
   }
   if (type === 'g318') {
-    // 太阳印章
+    // 观景台
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <circle cx="20" cy="22" r="6" fill={stroke} opacity="0.5" />
-        <line x1="20" y1="6" x2="20" y2="10" stroke={stroke} strokeWidth="1" />
-        <line x1="20" y1="30" x2="20" y2="34" stroke={stroke} strokeWidth="1" />
-        <line x1="6" y1="20" x2="10" y2="20" stroke={stroke} strokeWidth="1" />
-        <line x1="30" y1="20" x2="34" y2="20" stroke={stroke} strokeWidth="1" />
+        <circle cx="20" cy="12" r="6" stroke={color} strokeWidth="2"/>
+        <path d="M20 6V2" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M26 12H30" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M10 12H14" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M8 32L20 20L32 32" stroke={color} strokeWidth="2" strokeLinejoin="round"/>
+        <path d="M4 36H36" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+      </svg>
+    );
+  }
+  if (type === 'farm') {
+    // 百笋宴
+    return (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <path d="M20 8L24 16H16L20 8Z" stroke={color} strokeWidth="2" strokeLinejoin="round"/>
+        <path d="M14 16C14 16 16 28 20 28C24 28 26 16 26 16" stroke={color} strokeWidth="2"/>
+        <path d="M12 28H28" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M16 32H24" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+      </svg>
+    );
+  }
+  if (type === 'xiaohang') {
+    // 溯溪
+    return (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <path d="M8 20C12 16 16 24 20 20C24 16 28 24 32 20" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M8 28C12 24 16 32 20 28C24 24 28 32 32 28" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <circle cx="20" cy="12" r="4" stroke={color} strokeWidth="2"/>
       </svg>
     );
   }
   if (type === 'shenlan') {
-    // 水波印章
+    // 深蓝计划
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <path d="M8 20 Q14 16 20 20 T32 20" stroke={stroke} strokeWidth="1.5" fill="none" />
-        <path d="M8 26 Q14 22 20 26 T32 26" stroke={stroke} strokeWidth="1.5" fill="none" />
+        <rect x="8" y="8" width="24" height="24" rx="4" stroke={color} strokeWidth="2"/>
+        <circle cx="20" cy="20" r="6" stroke={color} strokeWidth="2"/>
+        <path d="M20 14V20L24 24" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     );
   }
   if (type === 'hangzhou') {
-    // 归字印章
+    // 返杭
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <rect x="4" y="4" width="32" height="32" stroke={stroke} strokeWidth="1" />
-        <text x="20" y="27" textAnchor="middle" fontSize="18" fill={stroke} fontFamily="serif">归</text>
+        <path d="M8 20H32" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M26 14L32 20L26 26" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="14" cy="20" r="4" stroke={color} strokeWidth="2"/>
       </svg>
     );
   }
+  // 隐藏款
   if (type === 'yucun') {
-    // 碑印章
+    // 余村
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <rect x="4" y="4" width="32" height="32" stroke={stroke} strokeWidth="1" />
-        <rect x="14" y="10" width="12" height="20" fill={stroke} opacity="0.3" />
+        <path d="M20 8L32 32H8L20 8Z" stroke={color} strokeWidth="2" strokeLinejoin="round"/>
+        <path d="M16 32V24H24V32" stroke={color} strokeWidth="2"/>
+        <circle cx="20" cy="18" r="2" fill={color}/>
       </svg>
     );
   }
   if (type === 'midnight') {
-    // 萤火印章
+    // 萤火
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <circle cx="14" cy="16" r="1.5" fill={stroke} />
-        <circle cx="22" cy="22" r="2" fill={stroke} />
-        <circle cx="28" cy="14" r="1" fill={stroke} />
-        <circle cx="18" cy="26" r="1" fill={stroke} />
+        <path d="M20 8V12" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M20 28V32" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M8 20H12" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M28 20H32" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <circle cx="20" cy="20" r="6" stroke={color} strokeWidth="2"/>
+        <circle cx="20" cy="20" r="2" fill={color}/>
       </svg>
     );
   }
   if (type === 'earlybird') {
-    // 云海印章
+    // 云海
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
-        <path d="M8 22 Q12 18 16 22 T24 22 T32 22" stroke={stroke} strokeWidth="1" fill="none" />
-        <path d="M8 28 Q12 24 16 28 T24 28 T32 28" stroke={stroke} strokeWidth="1" fill="none" />
+        <path d="M8 24C12 20 16 24 20 20C24 16 28 24 32 20" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+        <circle cx="20" cy="12" r="4" stroke={color} strokeWidth="2"/>
+        <path d="M16 12L20 8L24 12" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     );
   }
@@ -296,15 +430,19 @@ function StampSVG({ type, color, size }: { type: string; color: string; size: nu
     // 印章
     return (
       <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-        <rect x="4" y="4" width="32" height="32" stroke={stroke} strokeWidth="1" />
-        <text x="20" y="27" textAnchor="middle" fontSize="18" fill={stroke} fontFamily="serif">全</text>
+        <rect x="10" y="10" width="20" height="20" rx="2" stroke={color} strokeWidth="2"/>
+        <path d="M16 16L20 20L24 16" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M16 24H24" stroke={color} strokeWidth="2" strokeLinecap="round"/>
       </svg>
     );
   }
+  
   // 默认
   return (
     <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="20" r="18" stroke={stroke} strokeWidth="1" />
+      <circle cx="20" cy="20" r="12" stroke={color} strokeWidth="2"/>
+      <path d="M20 14V26" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+      <path d="M14 20H26" stroke={color} strokeWidth="2" strokeLinecap="round"/>
     </svg>
   );
 }

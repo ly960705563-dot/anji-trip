@@ -14,7 +14,7 @@ export default function TripDetail() {
   const navigate = useNavigate();
   const day = params.day ? parseInt(params.day) : 1;
   const dayData = itineraryData.find(d => d.day === day) || itineraryData[0];
-  const { collect, collected } = useStamps();
+  const { collected } = useStamps();
   const [timeSlot, setTimeSlot] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const [activeAttractionId, setActiveAttractionId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
@@ -50,16 +50,7 @@ export default function TripDetail() {
     return () => observers.forEach(o => o.disconnect());
   }, [timeSlot, day]);
 
-  // 进入页面时收集当前 Day 的印章
-  useEffect(() => {
-    const dayAttractions = ['jiangjun', 'baofu', 'minsu', 'g318', 'farm', 'xiaohang', 'shenlan'];
-    const timer = setTimeout(() => {
-      dayAttractions.forEach(id => collect(id));
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [day, collect]);
-
-  // 同步滚动时间轴到指定 attraction
+  // IntersectionObserver 跟踪当前活动
   const scrollToAttraction = useCallback((attractionId: string) => {
     const el = cardRefs.current.get(attractionId);
     if (el) {

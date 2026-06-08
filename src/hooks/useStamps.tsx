@@ -26,14 +26,22 @@ const HIDDEN_STAMPS = [
   { id: 'collector', name: '集·全', desc: '集齐 12 枚基础印章' },
 ];
 
+// 印章数据结构：有 image_url 才算已打卡
+export interface StampData {
+  id: string;
+  image_url?: string;
+}
+
 interface StampsContextValue {
-  collected: string[];
-  hiddenCollected: string[];
-  lastCollected: string | null;
-  collect: (id: string) => void;
-  reset: () => void;
   stamps: typeof STAMPS;
   hiddenStamps: typeof HIDDEN_STAMPS;
+  stampData: StampData[];           // 带照片 URL 的印章数据
+  collected: string[];              // 已打卡的印章 ID 列表（有照片的）
+  hiddenCollected: string[];
+  lastCollected: string | null;
+  uploadStampPhoto: (id: string, file: File) => Promise<{ success: boolean; error?: string }>;
+  deleteStampPhoto: (id: string) => Promise<void>;
+  reset: () => void;
   syncing: boolean;
 }
 
@@ -42,10 +50,13 @@ const StampsContext = createContext<StampsContextValue | null>(null);
 export function StampsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const cloud = isCloudEnabled() && !!user;
-  const [collected, setCollected] = useState<string[]>(() => storage.get<string[]>(STAMPS_KEY, []));
+  const [stampData, setStampData] = useState<StampData[]>(() => storage.get<StampData[]>(STAMPS_KEY, []));
   const [hiddenCollected, setHiddenCollected] = useState<string[]>(() => storage.get<string[]>(HIDDEN_STAMPS_KEY, []));
   const [lastCollected, setLastCollected] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
+
+  // 已打卡 = 有 image_url 的印章
+  const collected = stampData.filter(s => s.image_url).map(s => s.id);
 
   // 登录时从云端拉取
   useEffect(() => {
@@ -53,13 +64,12 @@ export function StampsProvider({ children }: { children: ReactNode }) {
     setSyncing(true);
     (async () => {
       const [{ data: stampRows, error: e1 }, { data: hiddenRows, error: e2 }] = await Promise.all([
-        supabase.from('stamps').select('id').eq('user_id', user.id),
+        supabase.from('stamps').select('id, image_url').eq('user_id', user.id),
         supabase.from('hidden_stamps').select('id').eq('user_id', user.id),
       ]);
       if (!e1 && stampRows) {
-        const ids = stampRows.map((r: any) => r.id);
-        setCollected(ids);
-        storage.set(STAMPS_KEY, ids);
+        setStampData(stampRows);
+        storage.set(STAMPS_KEY, stampRows);
       }
       if (!e2 && hiddenRows) {
         const ids = hiddenRows.map((r: any) => r.id);
@@ -70,35 +80,79 @@ export function StampsProvider({ children }: { children: ReactNode }) {
     })();
   }, [cloud, user]);
 
-  // 持久化到本地 + 推送到云
-  useEffect(() => {
-    storage.set(STAMPS_KEY, collected);
-    if (cloud && user && supabase && collected.length > 0) {
-      // 增量同步：删除该用户全部后重新插入（简单可靠）
-      supabase.from('stamps').delete().eq('user_id', user.id).then(() => {
-        supabase.from('stamps').insert(collected.map(id => ({ id, user_id: user.id }))).then(() => {});
-      });
+  // 上传印章照片
+  const uploadStampPhoto = useCallback(async (id: string, file: File): Promise<{ success: boolean; error?: string }> => {
+    if (!user || !supabase) {
+      return { success: false, error: '请先登录' };
     }
-  }, [collected, cloud, user]);
 
-  useEffect(() => {
-    storage.set(HIDDEN_STAMPS_KEY, hiddenCollected);
-    if (cloud && user && supabase && hiddenCollected.length > 0) {
-      supabase.from('hidden_stamps').delete().eq('user_id', user.id).then(() => {
-        supabase.from('hidden_stamps').insert(hiddenCollected.map(id => ({ id, user_id: user.id }))).then(() => {});
+    try {
+      // 1. 上传图片到 Storage
+      const ext = file.name.split('.').pop() || 'jpg';
+      const path = `stamps/${user.id}/${id}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('memories').upload(path, file, {
+        upsert: true,
+        contentType: file.type,
       });
-    }
-  }, [hiddenCollected, cloud, user]);
+      if (uploadError) throw uploadError;
 
-  // 收集一枚
-  const collect = useCallback((id: string) => {
-    setCollected(prev => {
-      if (prev.includes(id)) return prev;
+      // 2. 获取公开 URL
+      const { data: { publicUrl } } = supabase.storage.from('memories').getPublicUrl(path);
+
+      // 3. 写入/更新 stamps 表
+      const { error: dbError } = await supabase
+        .from('stamps')
+        .upsert({ id, user_id: user.id, image_url: publicUrl }, { onConflict: 'id,user_id' });
+      if (dbError) throw dbError;
+
+      // 4. 更新本地状态
+      setStampData(prev => {
+        const exists = prev.find(s => s.id === id);
+        const newData = exists
+          ? prev.map(s => s.id === id ? { ...s, image_url: publicUrl } : s)
+          : [...prev, { id, image_url: publicUrl }];
+        storage.set(STAMPS_KEY, newData);
+        return newData;
+      });
+
+      // 5. 触发收集动画
       setLastCollected(id);
       setTimeout(() => setLastCollected(null), 2500);
-      return [...prev, id];
-    });
-  }, []);
+
+      return { success: true };
+    } catch (err: any) {
+      console.error('上传印章照片失败:', err);
+      return { success: false, error: err?.message || '上传失败' };
+    }
+  }, [user]);
+
+  // 删除印章照片
+  const deleteStampPhoto = useCallback(async (id: string) => {
+    if (!user || !supabase) return;
+
+    const stamp = stampData.find(s => s.id === id);
+    if (!stamp?.image_url) return;
+
+    try {
+      // 1. 从 Storage 删除
+      const path = stamp.image_url.split('/memories/')[1];
+      if (path) {
+        await supabase.storage.from('memories').remove([path]);
+      }
+
+      // 2. 从数据库删除
+      await supabase.from('stamps').delete().eq('id', id).eq('user_id', user.id);
+
+      // 3. 更新本地状态
+      setStampData(prev => {
+        const newData = prev.filter(s => s.id !== id);
+        storage.set(STAMPS_KEY, newData);
+        return newData;
+      });
+    } catch (err) {
+      console.error('删除印章照片失败:', err);
+    }
+  }, [user, stampData]);
 
   // 检查隐藏款：集齐基础款 → 解锁「集·全」
   useEffect(() => {
@@ -122,19 +176,31 @@ export function StampsProvider({ children }: { children: ReactNode }) {
   }, [hiddenCollected]);
 
   // 重置：清空所有
-  const reset = useCallback(() => {
-    setCollected([]);
+  const reset = useCallback(async () => {
+    if (cloud && user && supabase) {
+      // 删除云端数据
+      await supabase.from('stamps').delete().eq('user_id', user.id);
+      await supabase.from('hidden_stamps').delete().eq('user_id', user.id);
+    }
+    setStampData([]);
     setHiddenCollected([]);
     storage.remove(STAMPS_KEY);
     storage.remove(HIDDEN_STAMPS_KEY);
-    if (cloud && user && supabase) {
-      supabase.from('stamps').delete().eq('user_id', user.id).then(() => {});
-      supabase.from('hidden_stamps').delete().eq('user_id', user.id).then(() => {});
-    }
   }, [cloud, user]);
 
   return (
-    <StampsContext.Provider value={{ collected, hiddenCollected, lastCollected, collect, reset, stamps: STAMPS, hiddenStamps: HIDDEN_STAMPS, syncing }}>
+    <StampsContext.Provider value={{
+      stamps: STAMPS,
+      hiddenStamps: HIDDEN_STAMPS,
+      stampData,
+      collected,
+      hiddenCollected,
+      lastCollected,
+      uploadStampPhoto,
+      deleteStampPhoto,
+      reset,
+      syncing,
+    }}>
       {children}
     </StampsContext.Provider>
   );
